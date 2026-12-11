@@ -129,13 +129,18 @@ assert "achtergrond.jpg" in html, "Achtergrondafbeelding ontbreekt"
 assert "logo-groningen.svg" in html, "Logo ontbreekt"
 assert "Marathonagenda" in html, "Titel ontbreekt"
 assert "refresh" in html, "Geen automatische verversing in de HTML"
-assert "knsbgroningen.nl/marathon/agenda" in html, "Pill-verwijzing ontbreekt"
+assert "knsbgroningen.nl/marathon/agenda" in html or "Inschrijven op knsbgroningen.nl" in html, "Pill-verwijzing ontbreekt"
+assert "logo-drenthe.svg" in html, "Drenthe-logo ontbreekt"
+assert "Zien we jou op de baan?" in html, "Slogan ontbreekt"
+assert "Inschrijven op knsbgroningen.nl" in html, "Inschrijfpill ontbreekt"
 assert "<span class='dagdatum'>zondag 13 december 2026</span>" in html
 assert "<span class='tijd'>17:00 - 19:30</span>" in html
 assert "<span class='naam'>OYMK</span>" in html
 assert "<span class='locatie'>Sportcentrum Kardinge</span>" in html
 assert "Training" not in html, "Trainingen moeten uit de HTML blijven"
-assert "Inschrijven" not in html, "Geen inschrijfinfo in de HTML"
+assert "Inschrijven mogelijk" not in html, "Geen inschrijfinfo in de HTML"
+assert "Losse inschrijving" not in html, "Geen losse-inschrijfinfo in de HTML"
+assert "Inschrijfformulier" not in html, "Geen inschrijfformulier in de HTML"
 assert "{tijdstip}" not in html, "Sjabloonplaceholder niet gevuld"
 
 # 5. Alleen de eerste MAX_WEDSTRIJDEN wedstrijden worden getoond

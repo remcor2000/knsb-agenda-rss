@@ -9,11 +9,12 @@ elk agendapunt en schrijft:
 
   * agenda.xml : RSS 2.0-feed, met per item aparte tags (knsb:dagdatum,
                  knsb:tijdstip, knsb:locatie) naast titel en beschrijving
-  * agenda.html: paginaweergave in de stijl van de buffelavond-poster,
+  * agenda.html: paginaweergave in de stijl van de Open Marathon-poster,
                  met links de komende 8 wedstrijden (trainingen weg-
                  gelaten), voor de Yodeck "Webpage" app
-    Gebruikte assets: achtergrond.jpg (via achtergrond.jpg.b64) en
-                 logo-groningen.svg, in dezelfde map als agenda.html
+    Gebruikte assets: achtergrond.jpg (via achtergrond.jpg.b64),
+                 logo-groningen.svg en logo-drenthe.svg, in dezelfde map
+                 als agenda.html
 
 Gebruik:  python3 scrape_agenda.py
 Optioneel: python3 scrape_agenda.py pad/naar/map
@@ -50,7 +51,7 @@ TIMEOUT       = 30     # seconden per HTTP-request
 REQUEST_DELAY = 0.4    # beleefde pauze tussen requests
 USER_AGENT    = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-                 "knsb-agenda-rss/1.3")
+                 "knsb-agenda-rss/1.4")
 
 MAANDEN_VOORUIT = 2    # huidige maand + 2 maanden vooruit
 MAX_ITEMS       = 30   # maximum aantal items in de feed
@@ -472,10 +473,11 @@ def bouw_rss(evenementen):
 
 # ------------------------------------------------------------------ HTML
 #
-# Opzet naar het voorbeeld van de buffelavond-poster: fotocachtergrond,
-# donkerblauwe sluiers van links en van onderen, geel accent, logo links-
-# boven en onderaan een gele pill-badge. Links in beeld de komende
-# wedstrijden; de rechterhelft laat de foto zien.
+# Opzet naar het voorbeeld van de Open Marathon-poster: fotocachtergrond,
+# donkerblauwe sluiers van links en van onderen, geel accent, logo's
+# linksboven (Groningen + Drenthe) en onderaan de slogan met de gele
+# inschrijfpill. Links in beeld de komende wedstrijden; de rechterhelft
+# laat de foto zien.
 
 HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <html lang="nl">
@@ -498,20 +500,20 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
   }
   .sluier-links {
     position: fixed; inset: 0; z-index: 1;
-    background: linear-gradient(90deg,
-      rgba(6,14,30,.92) 0%, rgba(6,14,30,.78) 34%,
-      rgba(6,14,30,.25) 62%, rgba(6,14,30,.05) 100%);
+    background: linear-gradient(100deg,
+      rgba(6,14,30,.92) 0%, rgba(6,14,30,.82) 38%,
+      rgba(6,14,30,.35) 62%, rgba(6,14,30,.05) 100%);
   }
   .sluier-onder {
     position: fixed; inset: 0; z-index: 2;
-    background: linear-gradient(0deg, rgba(6,14,30,.75) 0%, rgba(6,14,30,0) 40%);
+    background: linear-gradient(0deg, rgba(6,14,30,.85) 0%, rgba(6,14,30,0) 40%);
   }
   .inhoud {
     position: relative; z-index: 3;
     min-height: 100vh; padding: 3.2vh 3.6vw;
     display: flex; flex-direction: column;
   }
-  .logo-rij { display: flex; align-items: center; margin-bottom: 3vh; }
+  .logo-rij { display: flex; align-items: center; gap: 3vw; margin-bottom: 3vh; }
   .logo-rij img { height: 9vh; filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
   h1 {
     font-size: 7vh; font-weight: 900; letter-spacing: .04em;
@@ -555,11 +557,12 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
     display: flex; justify-content: space-between; align-items: center;
     gap: 2vw; margin-top: 2vh;
   }
-  .voetnoot { color: #7f95a9; font-size: 1.8vh; }
+  .slogan { color: #dce9fa; font-size: 2.6vh; font-weight: 600; }
+  .voetnoot { color: #7f95a9; font-size: 1.6vh; margin-top: .6vh; }
   .pill {
-    background: #ffb400; color: #10233f; font-weight: 700; font-size: 2vh;
-    padding: 1.1vh 2.4vw; border-radius: 99px; white-space: nowrap;
-    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    background: #ffb400; color: #060e1e; font-weight: 800; font-size: 2.4vh;
+    padding: 1.4vh 2.6vw; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 6px 22px rgba(0,0,0,.35);
   }
 </style>
 </head>
@@ -568,7 +571,10 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <div class="sluier-links"></div>
 <div class="sluier-onder"></div>
 <main class="inhoud">
-  <div class="logo-rij"><img src="logo-groningen.svg" alt="KNSB Gewest Groningen"></div>
+  <div class="logo-rij">
+    <img src="logo-groningen.svg" alt="KNSB Gewest Groningen">
+    <img src="logo-drenthe.svg" alt="KNSB Drenthe">
+  </div>
   <h1>Marathonagenda</h1>
   <div class="accent"></div>
   <p class="sub">Komende wedstrijden &middot; KNSB Gewest Groningen &middot; Sportcentrum Kardinge</p>
@@ -577,8 +583,11 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
 
 HTML_SJABLOON_VOET = """  </div>
   <div class="voet">
-    <p class="voetnoot">Laatst bijgewerkt: {tijdstip} &middot; bron: knsbgroningen.nl</p>
-    <span class="pill">knsbgroningen.nl/marathon/agenda</span>
+    <div>
+      <p class="slogan">Zien we jou op de baan?</p>
+      <p class="voetnoot">Laatst bijgewerkt: {tijdstip} &middot; bron: knsbgroningen.nl</p>
+    </div>
+    <span class="pill">Inschrijven op knsbgroningen.nl</span>
   </div>
 </main>
 </body>
