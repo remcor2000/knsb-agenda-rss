@@ -19,20 +19,20 @@
   }
   .sluier-links {
     position: fixed; inset: 0; z-index: 1;
-    background: linear-gradient(90deg,
-      rgba(6,14,30,.92) 0%, rgba(6,14,30,.78) 34%,
-      rgba(6,14,30,.25) 62%, rgba(6,14,30,.05) 100%);
+    background: linear-gradient(100deg,
+      rgba(6,14,30,.92) 0%, rgba(6,14,30,.82) 38%,
+      rgba(6,14,30,.35) 62%, rgba(6,14,30,.05) 100%);
   }
   .sluier-onder {
     position: fixed; inset: 0; z-index: 2;
-    background: linear-gradient(0deg, rgba(6,14,30,.75) 0%, rgba(6,14,30,0) 40%);
+    background: linear-gradient(0deg, rgba(6,14,30,.85) 0%, rgba(6,14,30,0) 40%);
   }
   .inhoud {
     position: relative; z-index: 3;
     min-height: 100vh; padding: 3.2vh 3.6vw;
     display: flex; flex-direction: column;
   }
-  .logo-rij { display: flex; align-items: center; margin-bottom: 3vh; }
+  .logo-rij { display: flex; align-items: center; gap: 3vw; margin-bottom: 3vh; }
   .logo-rij img { height: 9vh; filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
   h1 {
     font-size: 7vh; font-weight: 900; letter-spacing: .04em;
@@ -76,11 +76,12 @@
     display: flex; justify-content: space-between; align-items: center;
     gap: 2vw; margin-top: 2vh;
   }
-  .voetnoot { color: #7f95a9; font-size: 1.8vh; }
+  .slogan { color: #dce9fa; font-size: 2.6vh; font-weight: 600; }
+  .voetnoot { color: #7f95a9; font-size: 1.6vh; margin-top: .6vh; }
   .pill {
-    background: #ffb400; color: #10233f; font-weight: 700; font-size: 2vh;
-    padding: 1.1vh 2.4vw; border-radius: 99px; white-space: nowrap;
-    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    background: #ffb400; color: #060e1e; font-weight: 800; font-size: 2.4vh;
+    padding: 1.4vh 2.6vw; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 6px 22px rgba(0,0,0,.35);
   }
 </style>
 </head>
@@ -89,7 +90,10 @@
 <div class="sluier-links"></div>
 <div class="sluier-onder"></div>
 <main class="inhoud">
-  <div class="logo-rij"><img src="logo-groningen.svg" alt="KNSB Gewest Groningen"></div>
+  <div class="logo-rij">
+    <img src="logo-groningen.svg" alt="KNSB Gewest Groningen">
+    <img src="logo-drenthe.svg" alt="KNSB Drenthe">
+  </div>
   <h1>Marathonagenda</h1>
   <div class="accent"></div>
   <p class="sub">Komende wedstrijden &middot; KNSB Gewest Groningen &middot; Sportcentrum Kardinge</p>
@@ -176,8 +180,11 @@
     </div>
   </div>
   <div class="voet">
-    <p class="voetnoot">Laatst bijgewerkt: 11-12-2026 14:27 &middot; bron: knsbgroningen.nl</p>
-    <span class="pill">knsbgroningen.nl/marathon/agenda</span>
+    <div>
+      <p class="slogan">Zien we jou op de baan?</p>
+      <p class="voetnoot">Laatst bijgewerkt: 11-12-2026 14:39 &middot; bron: knsbgroningen.nl</p>
+    </div>
+    <span class="pill">Inschrijven op knsbgroningen.nl</span>
   </div>
 </main>
 </body>
