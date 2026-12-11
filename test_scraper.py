@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Lokale test van scrape_agenda.py met nagebootste KNSB-paginas (geen internet nodig)."""
 import sys
+from datetime import datetime
 import scrape_agenda as s
 
 MAANDPAGINA = """<html><body>
@@ -122,17 +123,38 @@ assert desc.startswith("Datum: zondag 13 december 2026"), desc
 assert "Aanvang: 17:00 - Einde: 19:30" in desc
 assert "Inschrijven" not in desc, "Geen inschrijfinfo in de beschrijving"
 
-# 4. HTML: tabel met de gevraagde kolommen, zonder inschrijfinfo
+# 4. HTML: posteropzet met achtergrond, logo en komende 8 wedstrijden
 html = s.bouw_html(events)
-assert "Dag + datum</th>" in html
-assert "Tijd</th>" in html and "Evenement</th>" in html and "Locatie</th>" in html
-assert html.count("<tr>") == 4, f"verwacht 3 datarijen + 1 koprij, got {html.count('<tr>')}"
-assert "<td class='datum'>zondag 13 december 2026</td>" in html
-assert "<td class='tijd'>17:00 - 19:30</td>" in html
-assert "<td class='titel'>OYMK</td>" in html
-assert "<td class='locatie'>Sportcentrum Kardinge, Kardingerplein 1 Groningen</td>" in html
+assert "achtergrond.jpg" in html, "Achtergrondafbeelding ontbreekt"
+assert "logo-groningen.svg" in html, "Logo ontbreekt"
+assert "Marathonagenda" in html, "Titel ontbreekt"
+assert "refresh" in html, "Geen automatische verversing in de HTML"
+assert "knsbgroningen.nl/marathon/agenda" in html, "Pill-verwijzing ontbreekt"
+assert "<span class='dagdatum'>zondag 13 december 2026</span>" in html
+assert "<span class='tijd'>17:00 - 19:30</span>" in html
+assert "<span class='naam'>OYMK</span>" in html
+assert "<span class='locatie'>Sportcentrum Kardinge</span>" in html
+assert "Training" not in html, "Trainingen moeten uit de HTML blijven"
 assert "Inschrijven" not in html, "Geen inschrijfinfo in de HTML"
 assert "{tijdstip}" not in html, "Sjabloonplaceholder niet gevuld"
-assert "refresh" in html, "Geen automatische verversing in de HTML"
 
+# 5. Alleen de eerste MAX_WEDSTRIJDEN wedstrijden worden getoond
+synth = []
+for i in range(10):
+    synth.append({
+        "naam": f"Toernooi {i + 1}",
+        "start": datetime(2027, 3, 1 + i, 14, 0),
+        "eind": None,
+        "locatie": "Testbaan",
+        "adres": "Testweg 1",
+        "soort": "Wedstrijd",
+    })
+html10 = s.bouw_html(synth)
+antal = html10.count("class='wedstrijd'>")
+assert antal == 8, f"verwacht 8 rijen, got {antal}"
+assert "Toernooi 9" not in html10, "Meer dan 8 wedstrijden getoond"
+
+# 6. Lege agenda: nette melding
+html_leeg = s.bouw_html([])
+assert "Momenteel geen wedstrijden gepland." in html_leeg
 print("\nXML en HTML in orde. ALLE TESTEN GESLAAGD.")

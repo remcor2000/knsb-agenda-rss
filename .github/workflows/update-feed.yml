@@ -29,6 +29,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Achtergrondafbeelding decoderen
+        run: base64 -d achtergrond.jpg.b64 > achtergrond.jpg
+
       - name: Agenda ophalen en RSS genereren
         run: python3 scrape_agenda.py
 

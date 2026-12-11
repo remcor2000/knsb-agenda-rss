@@ -9,8 +9,11 @@ elk agendapunt en schrijft:
 
   * agenda.xml : RSS 2.0-feed, met per item aparte tags (knsb:dagdatum,
                  knsb:tijdstip, knsb:locatie) naast titel en beschrijving
-  * agenda.html: tabelweergave met kolommen Dag + datum, Tijd, Evenement,
-                 Locatie, voor de Yodeck "Webpage" app
+  * agenda.html: paginaweergave in de stijl van de buffelavond-poster,
+                 met links de komende 8 wedstrijden (trainingen weg-
+                 gelaten), voor de Yodeck "Webpage" app
+    Gebruikte assets: achtergrond.jpg (via achtergrond.jpg.b64) en
+                 logo-groningen.svg, in dezelfde map als agenda.html
 
 Gebruik:  python3 scrape_agenda.py
 Optioneel: python3 scrape_agenda.py pad/naar/map
@@ -47,7 +50,7 @@ TIMEOUT       = 30     # seconden per HTTP-request
 REQUEST_DELAY = 0.4    # beleefde pauze tussen requests
 USER_AGENT    = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-                 "knsb-agenda-rss/1.2")
+                 "knsb-agenda-rss/1.3")
 
 MAANDEN_VOORUIT = 2    # huidige maand + 2 maanden vooruit
 MAX_ITEMS       = 30   # maximum aantal items in de feed
@@ -55,6 +58,9 @@ MAX_ITEMS       = 30   # maximum aantal items in de feed
 FEED_ORDER  = "ascending"
 # None = alles; of "Wedstrijd" dan wel "Training" om te filteren op Soort.
 ALLEEN_SOORT = None
+
+# De HTML-pagina toont alleen wedstrijden, maximaal dit aantal.
+MAX_WEDSTRIJDEN = 8
 
 # Labels op de detailpagina, in de volgorde waarin ze daar staan
 LABEL_VOLGORDE = ["Evenement", "Datum", "Aanvang", "Einde", "Locatie",
@@ -465,6 +471,11 @@ def bouw_rss(evenementen):
     )
 
 # ------------------------------------------------------------------ HTML
+#
+# Opzet naar het voorbeeld van de buffelavond-poster: fotocachtergrond,
+# donkerblauwe sluiers van links en van onderen, geel accent, logo links-
+# boven en onderaan een gele pill-badge. Links in beeld de komende
+# wedstrijden; de rechterhelft laat de foto zien.
 
 HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <html lang="nl">
@@ -474,63 +485,129 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <meta http-equiv="refresh" content="3600">
 <title>Marathonagenda KNSB Gewest Groningen</title>
 <style>
-  * {{ box-sizing: border-box; }}
-  body {{
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    margin: 0; padding: 2rem;
-    background: #0d1b2a; color: #eef2f7;
-  }}
-  h1 {{ font-size: 2.2rem; margin: 0 0 .3rem; }}
-  .sub {{ color: #9fb3c8; font-size: 1.1rem; margin: 0 0 1.5rem; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 1.35rem; }}
-  th {{
-    text-align: left; padding: .6rem .9rem;
-    background: #1b4965; color: #fff; letter-spacing: .04em;
-  }}
-  th.tijd, th.tijd-kolom {{ width: 16%; }}
-  td {{ padding: .55rem .9rem; border-bottom: 1px solid #22384d; }}
-  tbody tr:nth-child(even) {{ background: #13293d; }}
-  td.datum, td.tijd {{ white-space: nowrap; }}
-  td.titel {{ font-weight: 600; }}
-  td.locatie {{ color: #b8c9da; }}
-  .leeg {{ padding: 2rem; font-size: 1.3rem; color: #9fb3c8; }}
-  .voetnoot {{ margin-top: 1.5rem; color: #7f95a9; font-size: .9rem; }}
+    background: #060e1e; color: #eef2f7;
+    overflow: hidden;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: url('achtergrond.jpg') center / cover no-repeat;
+  }
+  .sluier-links {
+    position: fixed; inset: 0; z-index: 1;
+    background: linear-gradient(90deg,
+      rgba(6,14,30,.92) 0%, rgba(6,14,30,.78) 34%,
+      rgba(6,14,30,.25) 62%, rgba(6,14,30,.05) 100%);
+  }
+  .sluier-onder {
+    position: fixed; inset: 0; z-index: 2;
+    background: linear-gradient(0deg, rgba(6,14,30,.75) 0%, rgba(6,14,30,0) 40%);
+  }
+  .inhoud {
+    position: relative; z-index: 3;
+    min-height: 100vh; padding: 3.2vh 3.6vw;
+    display: flex; flex-direction: column;
+  }
+  .logo-rij { display: flex; align-items: center; margin-bottom: 3vh; }
+  .logo-rij img { height: 9vh; filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
+  h1 {
+    font-size: 7vh; font-weight: 900; letter-spacing: .04em;
+    color: #fff; text-transform: uppercase; line-height: 1.05;
+    text-shadow: 0 2px 18px rgba(0,0,0,.35);
+  }
+  .accent {
+    width: 8.5vw; height: .9vh; background: #ffb400;
+    border-radius: 5px; margin: 1.4vh 0 1.2vh;
+  }
+  .sub {
+    color: #9db8d9; font-size: 2.1vh; font-weight: 600;
+    letter-spacing: .02em; margin-bottom: 1.6vh;
+  }
+  .lijst {
+    flex: 1; width: min(58vw, 920px);
+    display: flex; flex-direction: column; justify-content: space-evenly;
+  }
+  .wedstrijd { padding: .8vh 0; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .wedstrijd:last-child { border-bottom: none; }
+  .regel-boven, .regel-onder {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 1.6vw;
+  }
+  .dagdatum {
+    font-size: 2.4vh; font-weight: 800; color: #fff; white-space: nowrap;
+  }
+  .tijd {
+    font-size: 2.2vh; font-weight: 700; color: #ffb400; white-space: nowrap;
+  }
+  .naam {
+    font-size: 2.5vh; font-weight: 600; color: #e8f1ff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .locatie {
+    font-size: 2vh; color: #9db8d9; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .leeg { padding: 3vh 0; font-size: 2.4vh; color: #9db8d9; }
+  .voet {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 2vw; margin-top: 2vh;
+  }
+  .voetnoot { color: #7f95a9; font-size: 1.8vh; }
+  .pill {
+    background: #ffb400; color: #10233f; font-weight: 700; font-size: 2vh;
+    padding: 1.1vh 2.4vw; border-radius: 99px; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
 </style>
 </head>
 <body>
-<h1>Marathonagenda KNSB Gewest Groningen</h1>
-<p class="sub">Aankomende trainingen en wedstrijden &middot; Sportcentrum Kardinge</p>
-<table>
-  <thead>
-    <tr><th>Dag + datum</th><th class="tijd-kolom">Tijd</th><th>Evenement</th><th>Locatie</th></tr>
-  </thead>
-  <tbody>
+<div class="bg"></div>
+<div class="sluier-links"></div>
+<div class="sluier-onder"></div>
+<main class="inhoud">
+  <div class="logo-rij"><img src="logo-groningen.svg" alt="KNSB Gewest Groningen"></div>
+  <h1>Marathonagenda</h1>
+  <div class="accent"></div>
+  <p class="sub">Komende wedstrijden &middot; KNSB Gewest Groningen &middot; Sportcentrum Kardinge</p>
+  <div class="lijst">
 """
 
-HTML_SJABLOON_VOET = """  </tbody>
-</table>
-<p class="voetnoot">Laatst bijgewerkt: {tijdstip} &middot; bron: knsbgroningen.nl</p>
+HTML_SJABLOON_VOET = """  </div>
+  <div class="voet">
+    <p class="voetnoot">Laatst bijgewerkt: {tijdstip} &middot; bron: knsbgroningen.nl</p>
+    <span class="pill">knsbgroningen.nl/marathon/agenda</span>
+  </div>
+</main>
 </body>
 </html>
 """
 
 
 def bouw_html(evenementen):
-    """Tabelweergave met kolommen: Dag + datum, Tijd, Evenement, Locatie."""
+    """Posteropzet: de komende MAX_WEDSTRIJDEN wedstrijden, zonder trainingen."""
     nu = datetime.now(TZ)
+    wedstrijden = [ev for ev in evenementen
+                   if ev.get("soort", "").strip().lower() == "wedstrijd"]
+    wedstrijden = wedstrijden[:MAX_WEDSTRIJDEN]
     rijen = []
-    for ev in evenementen:
+    for ev in wedstrijden:
         rijen.append(
-            "    <tr>\n"
-            f"      <td class='datum'>{esc(dag_datum(ev))}</td>\n"
-            f"      <td class='tijd'>{esc(tijdstip(ev))}</td>\n"
-            f"      <td class='titel'>{esc(ev['naam'])}</td>\n"
-            f"      <td class='locatie'>{esc(locatie_tekst(ev))}</td>\n"
-            "    </tr>"
+            "    <div class='wedstrijd'>\n"
+            "      <div class='regel-boven'>\n"
+            f"        <span class='dagdatum'>{esc(dag_datum(ev))}</span>\n"
+            f"        <span class='tijd'>{esc(tijdstip(ev))}</span>\n"
+            "      </div>\n"
+            "      <div class='regel-onder'>\n"
+            f"        <span class='naam'>{esc(ev['naam'])}</span>\n"
+            f"        <span class='locatie'>{esc(ev['locatie'])}</span>\n"
+            "      </div>\n"
+            "    </div>"
         )
     if not rijen:
-        rijen = ["    <tr><td colspan='4' class='leeg'>"
-                 "Momenteel geen agendapunten gepland.</td></tr>"]
+        rijen = ["    <p class='leeg'>Momenteel geen wedstrijden gepland.</p>"]
     return (
         HTML_SJABLOON_KOP
         + "\n".join(rijen) + "\n"
