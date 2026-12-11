@@ -41,7 +41,7 @@ TIMEOUT       = 30     # seconden per HTTP-request
 REQUEST_DELAY = 0.4    # beleefde pauze tussen requests
 USER_AGENT    = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-                 "knsb-agenda-rss/1.0")
+                 "knsb-agenda-rss/1.1")
 
 MAANDEN_VOORUIT = 2    # huidige maand + 2 maanden vooruit
 MAX_ITEMS       = 30   # maximum aantal items in de feed
@@ -51,7 +51,9 @@ FEED_ORDER  = "ascending"
 # None = alles; of "Wedstrijd" dan wel "Training" om te filteren op Soort.
 ALLEEN_SOORT = None
 
-LABELS = ["Evenement", "Datum", "Aanvang", "Einde", "Locatie", "Adres", "Soort"]
+# Labels op de detailpagina, in de volgorde waarin ze daar staan
+LABEL_VOLGORDE = ["Evenement", "Datum", "Aanvang", "Einde", "Locatie",
+                 "Adres", "Soort", "Competitie"]
 ITEM_HREF_RE   = re.compile(r"/marathon/agenda/item/\d+")
 MAAND_LINK_RE  = re.compile(
     r"^(?:[\u2039\u00ab<\u2013-\u2014\s]*)"
@@ -140,6 +142,97 @@ def parse_page(html_text):
     parser.close()
     return parser.lines(), parser.anchors
 
+# ------------------------------------------------------------------ label-parsing
+
+def label_naam(regel):
+    """Geeft de labelnaam terug als de regel een bekend label is, anders None."""
+    naam = regel.rstrip(":").strip()
+    return naam if naam in LABEL_VOLGORDE else None
+
+
+def parse_velden(lines):
+    """Leest het gegevensblok van de detailpagina.
+
+    Het blok wordt gezocht via het 'Evenement:'-label en daarna worden de
+    labels in vaste volgorde afgelopen. Zo vangt de parser geen losse labels
+    elders op de pagina (zoals een tweede 'Locatie:' in een menu of widget).
+    Terug: (velden, index van de regel na het laatst geparsede label-waarde-paar).
+    """
+    velden = {}
+    start = None
+    for i, regel in enumerate(lines):
+        if label_naam(regel) == "Evenement":
+            start = i
+            break
+
+    if start is None:
+        # Terugval: geen Evenement-label gevonden; eerste match per label.
+        for i, regel in enumerate(lines):
+            naam = label_naam(regel)
+            if naam and naam not in velden:
+                j = i + 1
+                while j < len(lines) and not lines[j]:
+                    j += 1
+                if j < len(lines) and lines[j] and label_naam(lines[j]) is None:
+                    velden[naam] = lines[j]
+        return velden, None
+
+    idx = start
+    for label in LABEL_VOLGORDE:
+        if label == "Evenement":
+            pos = idx
+        else:
+            pos = None
+            j = idx
+            while j < min(idx + 15, len(lines)):
+                if label_naam(lines[j]) == label:
+                    pos = j
+                    break
+                j += 1
+            if pos is None:
+                continue
+        # Waarde = eerstvolgende niet-lege regel die zelf geen label is
+        k = pos + 1
+        while k < len(lines) and not lines[k]:
+            k += 1
+        if k < len(lines) and lines[k] and label_naam(lines[k]) is None:
+            velden[label] = lines[k]
+            idx = k + 1
+        else:
+            idx = pos + 1
+    return velden, idx
+
+
+def parse_omschrijving(lines, start):
+    """De vrije tekst na het gegevensblok, tot 'Terug naar het overzicht'."""
+    if start is None:
+        return ""
+    stoppers = ("Terug naar het overzicht", "Inschrijfformulier",
+                "Terug naar", "Aanmelden voor")
+    stuk = []
+    for regel in lines[start:]:
+        if not regel or label_naam(regel):
+            continue
+        if any(regel.startswith(s) for s in stoppers):
+            break
+        if re.match(r"^(Inschrijven|Losse inschrijving)", regel, re.I):
+            continue
+        stuk.append(regel)
+    tekst = re.sub(r"\s+", " ", " ".join(stuk)).strip()
+    return tekst[:300].rstrip() + ("..." if len(tekst) > 300 else "")
+
+
+def inschrijf_regels(lines):
+    """Inschrijfinformatie van de pagina als leesbare regels."""
+    regels = []
+    if any(re.match(r"^(Losse )?[Ii]nschrijven mogelijk", l) for l in lines):
+        regels.append("Inschrijven mogelijk.")
+    elif any(re.match(r"^[Ii]nschrijven NIET mogelijk", l) for l in lines):
+        regels.append("Inschrijven (nog) niet mogelijk.")
+    if any(re.match(r"^[Ll]osse inschrijving mogelijk", l) for l in lines):
+        regels.append("Losse inschrijving mogelijk.")
+    return regels
+
 # ------------------------------------------------------------------ helpers
 
 def voeg_maanden_toe(jaar, maand, n):
@@ -172,59 +265,10 @@ def parse_tijd(tekst):
     return None
 
 
-def parse_velden(lines):
-    """Leest de label/waarde-paren (Evenement, Datum, Aanvang, ...) uit de tekstregels."""
-    velden = {}
-    gezocht = set(LABELS)
-    for i, regel in enumerate(lines):
-        sleutel = regel.rstrip(":").strip()
-        # Variatie 1: label en waarde op aparte regels
-        if sleutel in gezocht and sleutel not in velden:
-            j = i + 1
-            while j < len(lines) and not lines[j]:
-                j += 1
-            if j < len(lines) and lines[j]:
-                velden[sleutel] = lines[j]
-                continue
-        # Variatie 2: label en waarde op dezelfde regel ("Datum: 13 december 2026")
-        if ":" in regel:
-            sleutel2, _, waarde = regel.partition(":")
-            sleutel2 = sleutel2.strip()
-            if sleutel2 in gezocht and sleutel2 not in velden and waarde.strip():
-                velden[sleutel2] = waarde.strip()
-    return velden
-
-
-def parse_omschrijving(lines, velden):
-    """De vrije tekst onder de gegevensblokken, tot 'Terug naar het overzicht'."""
-    start = None
-    if "Soort" in velden:
-        soort = velden["Soort"]
-        for i, regel in enumerate(lines):
-            if regel != soort:
-                continue
-            j = i - 1
-            while j >= 0 and not lines[j]:      # sla lege regels over
-                j -= 1
-            if j >= 0 and lines[j].rstrip(":").strip() == "Soort":
-                start = i + 1
-                break
-    if start is None:
-        return ""
-    stuk = []
-    stoppers = ("Terug naar het overzicht", "Inschrijfformulier",
-                "Terug naar", "Aanmelden voor")
-    for regel in lines[start:]:
-        if not regel:
-            continue
-        if any(regel.startswith(s) for s in stoppers):
-            break
-        if re.match(r"^(Inschrijven|Losse inschrijving) mogelijk", regel, re.I):
-            continue
-        stuk.append(regel)
-    tekst = " ".join(stuk)
-    tekst = re.sub(r"\s+", " ", tekst).strip()
-    return tekst[:300].rstrip() + ("..." if len(tekst) > 300 else "")
+def item_id(url):
+    """Het unieke agendapunt-nummer uit de URL (na /item/)."""
+    m = re.search(r"/item/(\d+)/", url)
+    return m.group(1) if m else url
 
 # ------------------------------------------------------------------ scraping
 
@@ -255,7 +299,7 @@ def vind_maand_links(anchors, van, tot):
 def haal_evenement_op(url):
     """Leest een agendapunt-detailpagina uit en geeft een event-dict terug."""
     lines, _anchors = parse_page(http_get(url))
-    velden = parse_velden(lines)
+    velden, vervolg = parse_velden(lines)
 
     naam = velden.get("Evenement", "").strip()
     datum = parse_datum_nl(velden.get("Datum", ""))
@@ -278,9 +322,6 @@ def haal_evenement_op(url):
     else:
         eind = None
 
-    inschrijven = any(re.match(r"^(Losse )?[Ii]nschrijven mogelijk", l) for l in lines)
-    omschrijving = parse_omschrijving(lines, velden)
-
     return {
         "naam": naam,
         "start": start,
@@ -288,8 +329,8 @@ def haal_evenement_op(url):
         "locatie": velden.get("Locatie", "").strip(),
         "adres": velden.get("Adres", "").strip(),
         "soort": velden.get("Soort", "").strip(),
-        "inschrijven": inschrijven,
-        "omschrijving": omschrijving,
+        "inschrijving": inschrijf_regels(lines),
+        "omschrijving": parse_omschrijving(lines, vervolg),
         "url": url,
     }
 
@@ -303,7 +344,7 @@ def schrap_agenda():
     print(f"Ophalen: {AGENDA_URL}")
     lines, anchors = parse_page(http_get(AGENDA_URL))
     item_urls = vind_item_links(anchors)
-    print(f"  {len(item_urls)} agendapunten gevonden op de huidige maandpagina")
+    print(f"  {len(item_urls)} agendapunt-links gevonden op de huidige maandpagina")
 
     maand_urls = vind_maand_links(anchors, van, tot)
     for url in maand_urls:
@@ -314,12 +355,22 @@ def schrap_agenda():
             extra = vind_item_links(a)
             nieuw = [u for u in extra if u not in item_urls]
             item_urls.extend(nieuw)
-            print(f"  +{len(nieuw)} agendapunten")
+            print(f"  +{len(nieuw)} agendapunt-links")
         except Exception as exc:
             print(f"  WAARSCHUWING: maandpagina mislukt ({exc}); verder gegaan")
 
+    # De site linkt elk agendapunt soms op twee manieren (twee URL-varianten);
+    # ontdubbelen op agendapunt-nummer.
+    gezien, uniek = set(), []
+    for u in item_urls:
+        k = item_id(u)
+        if k not in gezien:
+            gezien.add(k)
+            uniek.append(u)
+    print(f"  {len(uniek)} unieke agendapunten na ontdubbelen")
+
     evenementen = []
-    for url in item_urls:
+    for url in uniek:
         time.sleep(REQUEST_DELAY)
         try:
             ev = haal_evenement_op(url)
@@ -350,11 +401,13 @@ def esc(tekst):
 def item_titel(ev):
     dag = DAGEN_NL[ev["start"].weekday()]
     return (f"{ev['naam']} - {dag} {ev['start'].day} "
-            f"{MAANDEN_NL[ev['start'].month - 1]}, {ev['start']:%H:%M}")
+            f"{MAANDEN_NL[ev['start'].month - 1]} {ev['start'].year}, "
+            f"{ev['start']:%H:%M}")
 
 
 def item_beschrijving(ev):
-    regels = []
+    regels = [f"Datum: {DAGEN_NL[ev['start'].weekday()]} {ev['start'].day} "
+              f"{MAANDEN_NL[ev['start'].month - 1]} {ev['start'].year}"]
     if ev["eind"]:
         regels.append(f"Aanvang: {ev['start']:%H:%M} - Einde: {ev['eind']:%H:%M}")
     else:
@@ -364,8 +417,7 @@ def item_beschrijving(ev):
         regels.append(f"Locatie: {locatie}")
     if ev["soort"]:
         regels.append(f"Soort: {ev['soort']}")
-    if ev["inschrijven"]:
-        regels.append("Inschrijven mogelijk.")
+    regels.extend(ev["inschrijving"])
     if ev["omschrijving"]:
         regels.append("")
         regels.append(ev["omschrijving"])
