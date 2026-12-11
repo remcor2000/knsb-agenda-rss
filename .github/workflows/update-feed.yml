@@ -1,0 +1,53 @@
+name: RSS-feed bijwerken
+
+on:
+  schedule:
+    # Dagelijks 04:00 UTC = 05:00 Nederlandse wintertijd (06:00 zomertijd)
+    - cron: "0 4 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Voorkom dat twee deployments tegelijk draaien
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Agenda ophalen en RSS genereren
+        run: python3 scrape_agenda.py
+
+      - name: Nieuwe feed committen en pushen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agenda.xml
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen in de feed."
+          else
+            git commit -m "Agenda-feed bijgewerkt ($(date -u +%F\ %H:%M) UTC)"
+            git push
+          fi
+
+      # Publiceer agenda.xml via GitHub Pages naar de publieke URL
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
+        id: deployment
