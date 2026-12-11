@@ -89,8 +89,7 @@ s.REQUEST_DELAY = 0
 events = s.schrap_agenda()
 print("\n--- Gevonden evenementen ---")
 for e in events:
-    print(f"{e['start']:%a %d-%m-%Y %H:%M} | {e['naam']} | {e['locatie']} | "
-          f"{e['soort']} | inschrijving={e['inschrijving']} | omschr={e['omschrijving'][:40]}")
+    print(f"{e['start']:%a %d-%m-%Y %H:%M} | {e['naam']} | {e['locatie']} | {e['soort']}")
 
 namen = [e["naam"] for e in events]
 
@@ -103,29 +102,37 @@ assert namen == ["OYMK", "Training Langebaan en Marathon", "Nieuwjaarsmarathon"]
 assert all(e["locatie"] == "Sportcentrum Kardinge" for e in events), \
     "Locatie komt niet uit het gegevensblok!"
 
-# 3. Titel bevat jaartal en tijd
-oy = events[0]
-assert "2026" in s.item_titel(oy) and "17:00" in s.item_titel(oy)
-
-# 4. Beschrijving bevat datum, tijden, locatie en inschrijfinfo
-desc = s.item_beschrijving(oy)
-assert desc.startswith("Datum: zondag 13 december 2026"), desc
-assert "Aanvang: 17:00 - Einde: 19:30" in desc
-assert "Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen" in desc
-assert "Inschrijven mogelijk." in desc
-assert "Het OYMK is voor licentiehouders" in desc
-
-tr = events[1]
-tdesc = s.item_beschrijving(tr)
-assert "Inschrijven (nog) niet mogelijk." in tdesc, tdesc
-assert "Losse inschrijving mogelijk." in tdesc, tdesc
-assert "Competitie:" not in tdesc, tdesc          # label regel wordt weggelaten
-assert tr["omschrijving"] == "Training voor alle groepen.", repr(tr["omschrijving"])
-
-# 5. Geldige RSS
+# 3. RSS: aparte tags per kolom, geen inschrijfinfo
 rss = s.bouw_rss(events)
 import xml.etree.ElementTree as ET
 ET.fromstring(rss)
-titels = [t.text for t in ET.fromstring(rss).iter("title")][1:]
-assert len(titels) == 3, titels
-print("\nXML is geldig. ALLE TESTEN GESLAAGD.")
+assert '<knsb:dagdatum>zondag 13 december 2026</knsb:dagdatum>' in rss
+assert '<knsb:tijdstip>17:00 - 19:30</knsb:tijdstip>' in rss
+assert '<knsb:locatie>Sportcentrum Kardinge, Kardingerplein 1 Groningen</knsb:locatie>' in rss
+assert "Inschrijven" not in rss.split("Inschrijfformulier")[0].split("<item>")[1], \
+    "Inschrijfinfo moet uit de RSS-items blijven"
+root = ET.fromstring(rss)
+titels = [t.text for t in root.iter("title")][1:]
+assert titels == ["OYMK", "Training Langebaan en Marathon", "Nieuwjaarsmarathon"], titels
+items = list(root.iter("item"))
+assert items[0].find("{*}dagdatum") is not None, "knsb:dagdatum tag ontbreekt"
+
+desc = items[0].find("description").text
+assert desc.startswith("Datum: zondag 13 december 2026"), desc
+assert "Aanvang: 17:00 - Einde: 19:30" in desc
+assert "Inschrijven" not in desc, "Geen inschrijfinfo in de beschrijving"
+
+# 4. HTML: tabel met de gevraagde kolommen, zonder inschrijfinfo
+html = s.bouw_html(events)
+assert "Dag + datum</th>" in html
+assert "Tijd</th>" in html and "Evenement</th>" in html and "Locatie</th>" in html
+assert html.count("<tr>") == 4, f"verwacht 3 datarijen + 1 koprij, got {html.count('<tr>')}"
+assert "<td class='datum'>zondag 13 december 2026</td>" in html
+assert "<td class='tijd'>17:00 - 19:30</td>" in html
+assert "<td class='titel'>OYMK</td>" in html
+assert "<td class='locatie'>Sportcentrum Kardinge, Kardingerplein 1 Groningen</td>" in html
+assert "Inschrijven" not in html, "Geen inschrijfinfo in de HTML"
+assert "{tijdstip}" not in html, "Sjabloonplaceholder niet gevuld"
+assert "refresh" in html, "Geen automatische verversing in de HTML"
+
+print("\nXML en HTML in orde. ALLE TESTEN GESLAAGD.")

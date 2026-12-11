@@ -36,15 +36,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add agenda.xml
+          git add agenda.xml agenda.html
           if git diff --cached --quiet; then
-            echo "Geen wijzigingen in de feed."
+            echo "Geen wijzigingen in de agenda."
           else
-            git commit -m "Agenda-feed bijgewerkt ($(date -u +%F\ %H:%M) UTC)"
+            git commit -m "Agenda bijgewerkt ($(date -u +%F\ %H:%M) UTC)"
             git push
           fi
 
-      # Publiceer agenda.xml via GitHub Pages naar de publieke URL
+      # Publiceer agenda.xml en agenda.html via GitHub Pages naar de publieke URL
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

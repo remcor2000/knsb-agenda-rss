@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-KNSB Gewest Groningen - Marathonagenda -> RSS-feed voor Yodeck.
+KNSB Gewest Groningen - Marathonagenda -> RSS + HTML voor Yodeck.
 
 Haalt de agenda op van https://www.knsbgroningen.nl/marathon/agenda,
 volgt de maandlinks voor de komende maanden, leest de detailpagina van
-elk agendapunt en schrijft een RSS 2.0-feed (agenda.xml) die je kunt
-gebruiken in de Yodeck "Custom RSS" app.
+elk agendapunt en schrijft:
+
+  * agenda.xml : RSS 2.0-feed, met per item aparte tags (knsb:dagdatum,
+                 knsb:tijdstip, knsb:locatie) naast titel en beschrijving
+  * agenda.html: tabelweergave met kolommen Dag + datum, Tijd, Evenement,
+                 Locatie, voor de Yodeck "Webpage" app
 
 Gebruik:  python3 scrape_agenda.py
-Optioneel: python3 scrape_agenda.py pad/naar/uitvoer.xml
+Optioneel: python3 scrape_agenda.py pad/naar/map
 
 Alleen Python-standaardbibliotheek; geen pip-installaties nodig.
 """
@@ -29,7 +33,9 @@ from zoneinfo import ZoneInfo
 
 BASE_URL    = "https://www.knsbgroningen.nl"
 AGENDA_URL  = BASE_URL + "/marathon/agenda"
-OUTPUT_FILE = "agenda.xml"
+OUTPUT_XML  = "agenda.xml"
+OUTPUT_HTML = "agenda.html"
+KNSB_NS     = "https://www.knsbgroningen.nl/marathon/agenda/ns"
 
 MAANDEN_NL = ["januari", "februari", "maart", "april", "mei", "juni",
               "juli", "augustus", "september", "oktober", "november", "december"]
@@ -41,12 +47,11 @@ TIMEOUT       = 30     # seconden per HTTP-request
 REQUEST_DELAY = 0.4    # beleefde pauze tussen requests
 USER_AGENT    = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-                 "knsb-agenda-rss/1.1")
+                 "knsb-agenda-rss/1.2")
 
 MAANDEN_VOORUIT = 2    # huidige maand + 2 maanden vooruit
 MAX_ITEMS       = 30   # maximum aantal items in de feed
 # "ascending" = eerstkomende evenement bovenaan (aanbevolen voor agenda's).
-# Zet op "descending" als Yodeck de feed op zijn kop toont.
 FEED_ORDER  = "ascending"
 # None = alles; of "Wedstrijd" dan wel "Training" om te filteren op Soort.
 ALLEEN_SOORT = None
@@ -221,18 +226,6 @@ def parse_omschrijving(lines, start):
     tekst = re.sub(r"\s+", " ", " ".join(stuk)).strip()
     return tekst[:300].rstrip() + ("..." if len(tekst) > 300 else "")
 
-
-def inschrijf_regels(lines):
-    """Inschrijfinformatie van de pagina als leesbare regels."""
-    regels = []
-    if any(re.match(r"^(Losse )?[Ii]nschrijven mogelijk", l) for l in lines):
-        regels.append("Inschrijven mogelijk.")
-    elif any(re.match(r"^[Ii]nschrijven NIET mogelijk", l) for l in lines):
-        regels.append("Inschrijven (nog) niet mogelijk.")
-    if any(re.match(r"^[Ll]osse inschrijving mogelijk", l) for l in lines):
-        regels.append("Losse inschrijving mogelijk.")
-    return regels
-
 # ------------------------------------------------------------------ helpers
 
 def voeg_maanden_toe(jaar, maand, n):
@@ -329,7 +322,6 @@ def haal_evenement_op(url):
         "locatie": velden.get("Locatie", "").strip(),
         "adres": velden.get("Adres", "").strip(),
         "soort": velden.get("Soort", "").strip(),
-        "inschrijving": inschrijf_regels(lines),
         "omschrijving": parse_omschrijving(lines, vervolg),
         "url": url,
     }
@@ -391,33 +383,41 @@ def schrap_agenda():
           f"(van {len(evenementen)} geparseerd)")
     return komende
 
-# ------------------------------------------------------------------ RSS
+# ------------------------------------------------------------------ opmaak-hulpjes
 
 def esc(tekst):
     from xml.sax.saxutils import escape
     return escape(tekst or "")
 
 
-def item_titel(ev):
+def dag_datum(ev):
+    """'zondag 13 december 2026'"""
     dag = DAGEN_NL[ev["start"].weekday()]
-    return (f"{ev['naam']} - {dag} {ev['start'].day} "
-            f"{MAANDEN_NL[ev['start'].month - 1]} {ev['start'].year}, "
-            f"{ev['start']:%H:%M}")
+    return f"{dag} {ev['start'].day} {MAANDEN_NL[ev['start'].month - 1]} {ev['start'].year}"
 
+
+def tijdstip(ev):
+    """'17:00 - 19:30' (of alleen de aanvang)"""
+    if ev["eind"]:
+        return f"{ev['start']:%H:%M} - {ev['eind']:%H:%M}"
+    return f"{ev['start']:%H:%M}"
+
+
+def locatie_tekst(ev):
+    return ", ".join(x for x in (ev["locatie"], ev["adres"]) if x)
+
+# ------------------------------------------------------------------ RSS
 
 def item_beschrijving(ev):
-    regels = [f"Datum: {DAGEN_NL[ev['start'].weekday()]} {ev['start'].day} "
-              f"{MAANDEN_NL[ev['start'].month - 1]} {ev['start'].year}"]
+    regels = [f"Datum: {dag_datum(ev)}"]
     if ev["eind"]:
         regels.append(f"Aanvang: {ev['start']:%H:%M} - Einde: {ev['eind']:%H:%M}")
     else:
         regels.append(f"Aanvang: {ev['start']:%H:%M}")
-    locatie = ", ".join(x for x in (ev["locatie"], ev["adres"]) if x)
-    if locatie:
-        regels.append(f"Locatie: {locatie}")
+    if locatie_tekst(ev):
+        regels.append(f"Locatie: {locatie_tekst(ev)}")
     if ev["soort"]:
         regels.append(f"Soort: {ev['soort']}")
-    regels.extend(ev["inschrijving"])
     if ev["omschrijving"]:
         regels.append("")
         regels.append(ev["omschrijving"])
@@ -433,17 +433,22 @@ def bouw_rss(evenementen):
     for ev in evenementen:
         items.append(
             "    <item>\n"
-            f"      <title>{esc(item_titel(ev))}</title>\n"
+            f"      <title>{esc(ev['naam'])}</title>\n"
             f"      <link>{esc(ev['url'])}</link>\n"
             f"      <description>{esc(item_beschrijving(ev))}</description>\n"
             f"      <guid isPermaLink=\"true\">{esc(ev['url'])}</guid>\n"
             f"      <pubDate>{format_datetime(ev['start'])}</pubDate>\n"
+            f"      <knsb:dagdatum>{esc(dag_datum(ev))}</knsb:dagdatum>\n"
+            f"      <knsb:tijdstip>{esc(tijdstip(ev))}</knsb:tijdstip>\n"
+            f"      <knsb:locatie>{esc(locatie_tekst(ev))}</knsb:locatie>\n"
+            f"      <knsb:soort>{esc(ev['soort'])}</knsb:soort>\n"
             "    </item>"
         )
 
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" '
+        f'xmlns:knsb="{KNSB_NS}">\n'
         "  <channel>\n"
         "    <title>Marathonagenda KNSB Gewest Groningen</title>\n"
         f"    <link>{esc(AGENDA_URL)}</link>\n"
@@ -459,22 +464,100 @@ def bouw_rss(evenementen):
         "</rss>\n"
     )
 
+# ------------------------------------------------------------------ HTML
+
+HTML_SJABLOON_KOP = """<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="3600">
+<title>Marathonagenda KNSB Gewest Groningen</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    margin: 0; padding: 2rem;
+    background: #0d1b2a; color: #eef2f7;
+  }}
+  h1 {{ font-size: 2.2rem; margin: 0 0 .3rem; }}
+  .sub {{ color: #9fb3c8; font-size: 1.1rem; margin: 0 0 1.5rem; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 1.35rem; }}
+  th {{
+    text-align: left; padding: .6rem .9rem;
+    background: #1b4965; color: #fff; letter-spacing: .04em;
+  }}
+  th.tijd, th.tijd-kolom {{ width: 16%; }}
+  td {{ padding: .55rem .9rem; border-bottom: 1px solid #22384d; }}
+  tbody tr:nth-child(even) {{ background: #13293d; }}
+  td.datum, td.tijd {{ white-space: nowrap; }}
+  td.titel {{ font-weight: 600; }}
+  td.locatie {{ color: #b8c9da; }}
+  .leeg {{ padding: 2rem; font-size: 1.3rem; color: #9fb3c8; }}
+  .voetnoot {{ margin-top: 1.5rem; color: #7f95a9; font-size: .9rem; }}
+</style>
+</head>
+<body>
+<h1>Marathonagenda KNSB Gewest Groningen</h1>
+<p class="sub">Aankomende trainingen en wedstrijden &middot; Sportcentrum Kardinge</p>
+<table>
+  <thead>
+    <tr><th>Dag + datum</th><th class="tijd-kolom">Tijd</th><th>Evenement</th><th>Locatie</th></tr>
+  </thead>
+  <tbody>
+"""
+
+HTML_SJABLOON_VOET = """  </tbody>
+</table>
+<p class="voetnoot">Laatst bijgewerkt: {tijdstip} &middot; bron: knsbgroningen.nl</p>
+</body>
+</html>
+"""
+
+
+def bouw_html(evenementen):
+    """Tabelweergave met kolommen: Dag + datum, Tijd, Evenement, Locatie."""
+    nu = datetime.now(TZ)
+    rijen = []
+    for ev in evenementen:
+        rijen.append(
+            "    <tr>\n"
+            f"      <td class='datum'>{esc(dag_datum(ev))}</td>\n"
+            f"      <td class='tijd'>{esc(tijdstip(ev))}</td>\n"
+            f"      <td class='titel'>{esc(ev['naam'])}</td>\n"
+            f"      <td class='locatie'>{esc(locatie_tekst(ev))}</td>\n"
+            "    </tr>"
+        )
+    if not rijen:
+        rijen = ["    <tr><td colspan='4' class='leeg'>"
+                 "Momenteel geen agendapunten gepland.</td></tr>"]
+    return (
+        HTML_SJABLOON_KOP
+        + "\n".join(rijen) + "\n"
+        + HTML_SJABLOON_VOET.format(tijdstip=f"{nu:%d-%m-%Y %H:%M}")
+    )
+
 # ------------------------------------------------------------------ main
 
 def main():
-    uitvoer = sys.argv[1] if len(sys.argv) > 1 else OUTPUT_FILE
+    basis = sys.argv[1] if len(sys.argv) > 1 else ""
+    xml_pad = os.path.join(basis, OUTPUT_XML) if basis else OUTPUT_XML
+    html_pad = os.path.join(basis, OUTPUT_HTML) if basis else OUTPUT_HTML
+
     evenementen = schrap_agenda()
 
-    if not evenementen and os.path.exists(uitvoer):
-        print("Geen evenementen gevonden; bestaande feed niet overschreven.")
+    if not evenementen and (os.path.exists(xml_pad) or os.path.exists(html_pad)):
+        print("Geen evenementen gevonden; bestaande bestanden niet overschreven.")
         return 1
     if not evenementen:
-        print("WAARSCHUWING: geen evenementen gevonden; lege feed geschreven.")
+        print("WAARSCHUWING: geen evenementen gevonden; lege uitvoer geschreven.")
 
-    rss = bouw_rss(evenementen)
-    with open(uitvoer, "w", encoding="utf-8") as fh:
-        fh.write(rss)
-    print(f"Feed geschreven naar {uitvoer} ({len(evenementen)} items)")
+    with open(xml_pad, "w", encoding="utf-8") as fh:
+        fh.write(bouw_rss(evenementen))
+    print(f"RSS geschreven naar {xml_pad} ({len(evenementen)} items)")
+    with open(html_pad, "w", encoding="utf-8") as fh:
+        fh.write(bouw_html(evenementen))
+    print(f"HTML geschreven naar {html_pad}")
     return 0
 
 
