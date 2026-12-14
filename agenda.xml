@@ -5,26 +5,10 @@
     <link>https://www.knsbgroningen.nl/marathon/agenda</link>
     <description>Aankomende marathonevenementen en trainingen van KNSB Gewest Groningen in Sportcentrum Kardinge.</description>
     <language>nl-nl</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:36:11 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 14:20:00 +0100</lastBuildDate>
     <ttl>720</ttl>
     <generator>knsb-agenda-rss</generator>
     <atom:link href="https://www.knsbgroningen.nl/marathon/agenda" rel="self"/>
-    <item>
-      <title>OYMK</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1498/13-12-2026-oymk</link>
-      <description>Datum: zondag 13 december 2026
-Aanvang: 17:00 - Einde: 19:30
-Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen
-Soort: Wedstrijd
-
-Open YVG Kampioenschap Marathon Het OYMK is voor licentiehouders en recreanten en ook niet YVG-leden kunnen zich inschrijven. Deelnemers aan de Beenes SchaatsService Bedum Bokaal competitie moeten zich voor deze wedstrijd wel inschrijven. Indeling OYMK: 17.00 uur Groep D: Recreantengroep 2 Dames+Her...</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1498/13-12-2026-oymk</guid>
-      <pubDate>Sun, 13 Dec 2026 17:00:00 +0100</pubDate>
-      <knsb:dagdatum>zondag 13 december 2026</knsb:dagdatum>
-      <knsb:tijdstip>17:00 - 19:30</knsb:tijdstip>
-      <knsb:locatie>Sportcentrum Kardinge, Kardingerplein 1 Groningen</knsb:locatie>
-      <knsb:soort>Wedstrijd</knsb:soort>
-    </item>
     <item>
       <title>Training Langebaan en Marathon</title>
       <link>https://www.knsbgroningen.nl/marathon/agenda/item/1564/14-12-2026-training-langebaan-en-marathon</link>
@@ -446,6 +430,22 @@ Soort: Training</description>
       <knsb:tijdstip>16:45 - 18:00</knsb:tijdstip>
       <knsb:locatie>Sportcentrum Kardinge, Kardingeplein 1 Groningen</knsb:locatie>
       <knsb:soort>Training</knsb:soort>
+    </item>
+    <item>
+      <title>Beenes Schaatsservice Bokaal 9 Groep 4321</title>
+      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1509/27-1-2027-beenes-schaatsservice-bokaal-9-groep-4321</link>
+      <description>Datum: woensdag 27 januari 2027
+Aanvang: 18:15 - Einde: 19:45
+Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen
+Soort: Wedstrijd
+
+Deelname alleen bij voorinschrijving, deze sluit maandagavond 23:59 uur voorafgaand aan deze wedstrijd. Het inschrijfformulier staat onderaan deze pagina. Inschrijving staat open voor schaatsers (vanaf Junioren-C) die: Lid zijn van een schaatsclub aangesloten bij Gewest Groningen/Drenthe Schaatsers...</description>
+      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1509/27-1-2027-beenes-schaatsservice-bokaal-9-groep-4321</guid>
+      <pubDate>Wed, 27 Jan 2027 18:15:00 +0100</pubDate>
+      <knsb:dagdatum>woensdag 27 januari 2027</knsb:dagdatum>
+      <knsb:tijdstip>18:15 - 19:45</knsb:tijdstip>
+      <knsb:locatie>Sportcentrum Kardinge, Kardingerplein 1 Groningen</knsb:locatie>
+      <knsb:soort>Wedstrijd</knsb:soort>
     </item>
   </channel>
 </rss>
