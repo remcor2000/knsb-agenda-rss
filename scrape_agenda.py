@@ -51,7 +51,7 @@ TIMEOUT       = 30     # seconden per HTTP-request
 REQUEST_DELAY = 0.4    # beleefde pauze tussen requests
 USER_AGENT    = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-                 "knsb-agenda-rss/1.4")
+                 "knsb-agenda-rss/1.5")
 
 MAANDEN_VOORUIT = 2    # huidige maand + 2 maanden vooruit
 MAX_ITEMS       = 30   # maximum aantal items in de feed
@@ -478,6 +478,11 @@ def bouw_rss(evenementen):
 # linksboven (Groningen + Drenthe) en onderaan de slogan met de gele
 # inschrijfpill. Links in beeld de komende wedstrijden; de rechterhelft
 # laat de foto zien.
+#
+# De pagina is een vast postercanvas van 1920x1080 dat met een klein
+# scriptje passend geschaald wordt op de werkelijke beeldgrootte
+# (Yodeck/FullHD: precies 1:1). Zo valt er nooit tekst onderuit het
+# beeld en zijn er geen zwarte balken aan de zijkanten.
 
 HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <html lang="nl">
@@ -486,87 +491,105 @@ HTML_SJABLOON_KOP = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="3600">
 <title>Marathonagenda KNSB Gewest Groningen</title>
+<script>
+(function () {
+  function pasSchaalAan() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.documentElement.style.setProperty('--schaal', s);
+  }
+  window.addEventListener('resize', pasSchaalAan);
+  pasSchaalAan();
+})();
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    background: #060e1e; color: #eef2f7;
-    overflow: hidden;
+    background: #060e1e; color: #eef2f7; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .poster {
+    position: relative; width: 1920px; height: 1080px;
+    overflow: hidden; background: #060e1e; flex: 0 0 auto;
+    transform: scale(var(--schaal, 1));
   }
   .bg {
-    position: fixed; inset: 0; z-index: 0;
+    position: absolute; inset: 0;
     background: url('achtergrond.jpg') center / cover no-repeat;
   }
   .sluier-links {
-    position: fixed; inset: 0; z-index: 1;
+    position: absolute; inset: 0;
     background: linear-gradient(100deg,
       rgba(6,14,30,.92) 0%, rgba(6,14,30,.82) 38%,
       rgba(6,14,30,.35) 62%, rgba(6,14,30,.05) 100%);
   }
   .sluier-onder {
-    position: fixed; inset: 0; z-index: 2;
+    position: absolute; inset: 0;
     background: linear-gradient(0deg, rgba(6,14,30,.85) 0%, rgba(6,14,30,0) 40%);
   }
   .inhoud {
-    position: relative; z-index: 3;
-    min-height: 100vh; padding: 3.2vh 3.6vw;
+    position: absolute; inset: 0; padding: 60px 90px 52px;
     display: flex; flex-direction: column;
   }
-  .logo-rij { display: flex; align-items: center; gap: 3vw; margin-bottom: 3vh; }
-  .logo-rij img { height: 9vh; filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
+  .logo-rij {
+    display: flex; align-items: center; gap: 40px; margin-bottom: 24px;
+  }
+  .logo-rij img { height: 80px; width: auto; filter: drop-shadow(0 3px 10px rgba(0,0,0,.45)); }
+  .regel-boven, .regel-onder, .sub, .slogan, .voetnoot { line-height: 1.2; }
   h1 {
-    font-size: 7vh; font-weight: 900; letter-spacing: .04em;
-    color: #fff; text-transform: uppercase; line-height: 1.05;
-    text-shadow: 0 2px 18px rgba(0,0,0,.35);
+    font-size: 88px; font-weight: 900; letter-spacing: 1px;
+    color: #fff; text-transform: uppercase; line-height: .98;
+    text-shadow: 0 4px 24px rgba(0,0,0,.5);
   }
   .accent {
-    width: 8.5vw; height: .9vh; background: #ffb400;
-    border-radius: 5px; margin: 1.4vh 0 1.2vh;
+    width: 160px; height: 10px; background: #ffb400;
+    border-radius: 2px; margin: 20px 0 22px;
   }
   .sub {
-    color: #9db8d9; font-size: 2.1vh; font-weight: 600;
-    letter-spacing: .02em; margin-bottom: 1.6vh;
+    color: #9db8d9; font-size: 26px; font-weight: 700;
+    letter-spacing: .02em; margin-bottom: 14px;
   }
   .lijst {
-    flex: 1; width: min(58vw, 920px);
+    flex: 1; width: 1100px; min-height: 0; overflow: hidden;
     display: flex; flex-direction: column; justify-content: space-evenly;
   }
-  .wedstrijd { padding: .8vh 0; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .wedstrijd { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
   .wedstrijd:last-child { border-bottom: none; }
   .regel-boven, .regel-onder {
     display: flex; justify-content: space-between; align-items: baseline;
-    gap: 1.6vw;
+    gap: 24px;
   }
   .dagdatum {
-    font-size: 2.4vh; font-weight: 800; color: #fff; white-space: nowrap;
+    font-size: 25px; font-weight: 800; color: #fff; white-space: nowrap;
   }
   .tijd {
-    font-size: 2.2vh; font-weight: 700; color: #ffb400; white-space: nowrap;
+    font-size: 22px; font-weight: 700; color: #ffb400; white-space: nowrap;
   }
   .naam {
-    font-size: 2.5vh; font-weight: 600; color: #e8f1ff;
+    font-size: 25px; font-weight: 600; color: #e8f1ff;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .locatie {
-    font-size: 2vh; color: #9db8d9; white-space: nowrap;
+    font-size: 19px; color: #9db8d9; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
-  .leeg { padding: 3vh 0; font-size: 2.4vh; color: #9db8d9; }
+  .leeg { padding: 30px 0; font-size: 26px; color: #9db8d9; }
   .voet {
     display: flex; justify-content: space-between; align-items: center;
-    gap: 2vw; margin-top: 2vh;
+    gap: 40px; margin-top: 10px;
   }
-  .slogan { color: #dce9fa; font-size: 2.6vh; font-weight: 600; }
-  .voetnoot { color: #7f95a9; font-size: 1.6vh; margin-top: .6vh; }
+  .slogan { color: #dce9fa; font-size: 28px; font-weight: 600; }
+  .voetnoot { color: #7f95a9; font-size: 17px; margin-top: 4px; }
   .pill {
-    background: #ffb400; color: #060e1e; font-weight: 800; font-size: 2.4vh;
-    padding: 1.4vh 2.6vw; border-radius: 999px; white-space: nowrap;
+    background: #ffb400; color: #060e1e; font-weight: 800; font-size: 26px;
+    line-height: 1.2; padding: 16px 40px; border-radius: 999px; white-space: nowrap;
     box-shadow: 0 6px 22px rgba(0,0,0,.35);
   }
 </style>
 </head>
 <body>
+<div class="poster">
 <div class="bg"></div>
 <div class="sluier-links"></div>
 <div class="sluier-onder"></div>
@@ -590,6 +613,7 @@ HTML_SJABLOON_VOET = """  </div>
     <span class="pill">Inschrijven op knsbgroningen.nl</span>
   </div>
 </main>
+</div>
 </body>
 </html>
 """

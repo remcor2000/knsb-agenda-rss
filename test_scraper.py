@@ -87,6 +87,17 @@ PAGINAS = {
 s.http_get = lambda url: PAGINAS[url]
 s.REQUEST_DELAY = 0
 
+
+# Vaste klok: de test draait altijd vanaf woensdag 10 december 2026,
+# zodat de verwachtingen niet afhangen van de echte datum van vandaag.
+class VasteKlok(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 12, 10, 12, 0, tzinfo=tz)
+
+
+s.datetime = VasteKlok
+
 events = s.schrap_agenda()
 print("\n--- Gevonden evenementen ---")
 for e in events:
@@ -123,7 +134,7 @@ assert desc.startswith("Datum: zondag 13 december 2026"), desc
 assert "Aanvang: 17:00 - Einde: 19:30" in desc
 assert "Inschrijven" not in desc, "Geen inschrijfinfo in de beschrijving"
 
-# 4. HTML: posteropzet met achtergrond, logo en komende 8 wedstrijden
+# 4. HTML: posteropzet met vast 1920x1080-canvas, achtergrond, logo's en 8 wedstrijden
 html = s.bouw_html(events)
 assert "achtergrond.jpg" in html, "Achtergrondafbeelding ontbreekt"
 assert "logo-groningen.svg" in html, "Logo ontbreekt"
@@ -133,6 +144,9 @@ assert "knsbgroningen.nl/marathon/agenda" in html or "Inschrijven op knsbgroning
 assert "logo-drenthe.svg" in html, "Drenthe-logo ontbreekt"
 assert "Zien we jou op de baan?" in html, "Slogan ontbreekt"
 assert "Inschrijven op knsbgroningen.nl" in html, "Inschrijfpill ontbreekt"
+assert "width: 1920px" in html and "height: 1080px" in html, "Vast postercanvas ontbreekt"
+assert "--schaal" in html and "innerWidth" in html, "Schaal-script ontbreekt"
+assert "transform: scale(var(--schaal" in html, "Schaal-transformatie ontbreekt"
 assert "<span class='dagdatum'>zondag 13 december 2026</span>" in html
 assert "<span class='tijd'>17:00 - 19:30</span>" in html
 assert "<span class='naam'>OYMK</span>" in html
