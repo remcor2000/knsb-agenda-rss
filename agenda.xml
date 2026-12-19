@@ -5,24 +5,10 @@
     <link>https://www.knsbgroningen.nl/marathon/agenda</link>
     <description>Aankomende marathonevenementen en trainingen van KNSB Gewest Groningen in Sportcentrum Kardinge.</description>
     <language>nl-nl</language>
-    <lastBuildDate>Fri, 18 Dec 2026 12:30:18 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 10:43:14 +0100</lastBuildDate>
     <ttl>720</ttl>
     <generator>knsb-agenda-rss</generator>
     <atom:link href="https://www.knsbgroningen.nl/marathon/agenda" rel="self"/>
-    <item>
-      <title>Training Langebaan en Marathon</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1567/18-12-2026-training-langebaan-en-marathon</link>
-      <description>Datum: vrijdag 18 december 2026
-Aanvang: 18:30 - Einde: 19:45
-Locatie: Sportcentrum Kardinge, Kardingeplein 1 Groningen
-Soort: Training</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1567/18-12-2026-training-langebaan-en-marathon</guid>
-      <pubDate>Fri, 18 Dec 2026 18:30:00 +0100</pubDate>
-      <knsb:dagdatum>vrijdag 18 december 2026</knsb:dagdatum>
-      <knsb:tijdstip>18:30 - 19:45</knsb:tijdstip>
-      <knsb:locatie>Sportcentrum Kardinge, Kardingeplein 1 Groningen</knsb:locatie>
-      <knsb:soort>Training</knsb:soort>
-    </item>
     <item>
       <title>Training Langebaan en Marathon</title>
       <link>https://www.knsbgroningen.nl/marathon/agenda/item/1569/21-12-2026-training-langebaan-en-marathon</link>
@@ -157,12 +143,12 @@ Deelname alleen bij voorinschrijving, deze sluit maandagavond 23:59 uur voorafga
     </item>
     <item>
       <title>NK Selectiewedstrijd 4 Junioren ABC Finale</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1505/6-1-2027-nk-selectiewedstrijd-4-junioren-abc-finale</link>
+      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1505/2027-01-06-181500-nk-selectiewedstrijd-4-junioren-abc-finale</link>
       <description>Datum: woensdag 6 januari 2027
 Aanvang: 18:15 - Einde: 19:45
 Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen
 Soort: Wedstrijd</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1505/6-1-2027-nk-selectiewedstrijd-4-junioren-abc-finale</guid>
+      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1505/2027-01-06-181500-nk-selectiewedstrijd-4-junioren-abc-finale</guid>
       <pubDate>Wed, 06 Jan 2027 18:15:00 +0100</pubDate>
       <knsb:dagdatum>woensdag 6 januari 2027</knsb:dagdatum>
       <knsb:tijdstip>18:15 - 19:45</knsb:tijdstip>
