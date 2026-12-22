@@ -5,24 +5,10 @@
     <link>https://www.knsbgroningen.nl/marathon/agenda</link>
     <description>Aankomende marathonevenementen en trainingen van KNSB Gewest Groningen in Sportcentrum Kardinge.</description>
     <language>nl-nl</language>
-    <lastBuildDate>Mon, 21 Dec 2026 12:18:21 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 11:53:51 +0100</lastBuildDate>
     <ttl>720</ttl>
     <generator>knsb-agenda-rss</generator>
     <atom:link href="https://www.knsbgroningen.nl/marathon/agenda" rel="self"/>
-    <item>
-      <title>Training Langebaan en Marathon</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1569/21-12-2026-training-langebaan-en-marathon</link>
-      <description>Datum: maandag 21 december 2026
-Aanvang: 18:30 - Einde: 19:45
-Locatie: Sportcentrum Kardinge, Kardingeplein 1 Groningen
-Soort: Training</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1569/21-12-2026-training-langebaan-en-marathon</guid>
-      <pubDate>Mon, 21 Dec 2026 18:30:00 +0100</pubDate>
-      <knsb:dagdatum>maandag 21 december 2026</knsb:dagdatum>
-      <knsb:tijdstip>18:30 - 19:45</knsb:tijdstip>
-      <knsb:locatie>Sportcentrum Kardinge, Kardingeplein 1 Groningen</knsb:locatie>
-      <knsb:soort>Training</knsb:soort>
-    </item>
     <item>
       <title>Training Langebaan en Marathon</title>
       <link>https://www.knsbgroningen.nl/marathon/agenda/item/1571/23-12-2026-training-langebaan-en-marathon</link>
@@ -157,12 +143,12 @@ Soort: Wedstrijd</description>
     </item>
     <item>
       <title>Training Langebaan en Marathon</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1597/8-1-2027-training-langebaan-en-marathon</link>
+      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1597/2027-01-08-183000-training-langebaan-en-marathon</link>
       <description>Datum: vrijdag 8 januari 2027
 Aanvang: 18:30 - Einde: 19:45
 Locatie: Sportcentrum Kardinge, Kardingeplein 1 Groningen
 Soort: Training</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1597/8-1-2027-training-langebaan-en-marathon</guid>
+      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1597/2027-01-08-183000-training-langebaan-en-marathon</guid>
       <pubDate>Fri, 08 Jan 2027 18:30:00 +0100</pubDate>
       <knsb:dagdatum>vrijdag 8 januari 2027</knsb:dagdatum>
       <knsb:tijdstip>18:30 - 19:45</knsb:tijdstip>
