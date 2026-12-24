@@ -5,40 +5,10 @@
     <link>https://www.knsbgroningen.nl/marathon/agenda</link>
     <description>Aankomende marathonevenementen en trainingen van KNSB Gewest Groningen in Sportcentrum Kardinge.</description>
     <language>nl-nl</language>
-    <lastBuildDate>Wed, 23 Dec 2026 12:01:09 +0100</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:50 +0100</lastBuildDate>
     <ttl>720</ttl>
     <generator>knsb-agenda-rss</generator>
     <atom:link href="https://www.knsbgroningen.nl/marathon/agenda" rel="self"/>
-    <item>
-      <title>Training Langebaan en Marathon</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1571/23-12-2026-training-langebaan-en-marathon</link>
-      <description>Datum: woensdag 23 december 2026
-Aanvang: 16:45 - Einde: 18:00
-Locatie: Sportcentrum Kardinge, Kardingeplein 1 Groningen
-Soort: Training</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1571/23-12-2026-training-langebaan-en-marathon</guid>
-      <pubDate>Wed, 23 Dec 2026 16:45:00 +0100</pubDate>
-      <knsb:dagdatum>woensdag 23 december 2026</knsb:dagdatum>
-      <knsb:tijdstip>16:45 - 18:00</knsb:tijdstip>
-      <knsb:locatie>Sportcentrum Kardinge, Kardingeplein 1 Groningen</knsb:locatie>
-      <knsb:soort>Training</knsb:soort>
-    </item>
-    <item>
-      <title>Buffelavond</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1502/23-12-2026-buffelavond</link>
-      <description>Datum: woensdag 23 december 2026
-Aanvang: 18:15 - Einde: 19:45
-Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen
-Soort: Wedstrijd
-
-Tijdens de Buffelavond wordt er gedurende 1 uur gereden. Alle rijders mogen op eigen niveau rijden met het doel om zoveel mogelijk rondjes in een uur te rijden. Na afloop wordt er een ranglijst opgemaakt met het aantal gereden ronden. Deze wordt gepubliceerd op de website van het Gewest Groningen ht...</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1502/23-12-2026-buffelavond</guid>
-      <pubDate>Wed, 23 Dec 2026 18:15:00 +0100</pubDate>
-      <knsb:dagdatum>woensdag 23 december 2026</knsb:dagdatum>
-      <knsb:tijdstip>18:15 - 19:45</knsb:tijdstip>
-      <knsb:locatie>Sportcentrum Kardinge, Kardingerplein 1 Groningen</knsb:locatie>
-      <knsb:soort>Wedstrijd</knsb:soort>
-    </item>
     <item>
       <title>Training Langebaan en Marathon</title>
       <link>https://www.knsbgroningen.nl/marathon/agenda/item/1574/28-12-2026-training-langebaan-en-marathon</link>
@@ -157,14 +127,14 @@ Soort: Training</description>
     </item>
     <item>
       <title>4e combi-wedstrijd Langebaan/Mass-start</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1644/9-1-2027-4e-combi-wedstrijd-langebaan-mass-start</link>
+      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1644/2027-01-09-113000-4e-combi-wedstrijd-langebaan-mass-start</link>
       <description>Datum: zaterdag 9 januari 2027
 Aanvang: 11:30 - Einde: 14:00
 Locatie: Sportcentrum Kardinge, Kardingeplein 1 Groningen
 Soort: Wedstrijd
 
 De 4e een laatste combi-wedstrijd van dit seizoen</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1644/9-1-2027-4e-combi-wedstrijd-langebaan-mass-start</guid>
+      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1644/2027-01-09-113000-4e-combi-wedstrijd-langebaan-mass-start</guid>
       <pubDate>Sat, 09 Jan 2027 11:30:00 +0100</pubDate>
       <knsb:dagdatum>zaterdag 9 januari 2027</knsb:dagdatum>
       <knsb:tijdstip>11:30 - 14:00</knsb:tijdstip>
@@ -173,12 +143,12 @@ De 4e een laatste combi-wedstrijd van dit seizoen</description>
     </item>
     <item>
       <title>Mass Start Pupillen  Junioren C  Pieter Huisman Competitie</title>
-      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1506/9-1-2027-mass-start-pupillen-junioren-c-pieter-huisman-competitie</link>
+      <link>https://www.knsbgroningen.nl/marathon/agenda/item/1506/2027-01-09-130000-mass-start-pupillen-junioren-c-pieter-huisman-competitie</link>
       <description>Datum: zaterdag 9 januari 2027
 Aanvang: 13:00 - Einde: 14:00
 Locatie: Sportcentrum Kardinge, Kardingerplein 1 Groningen
 Soort: Wedstrijd</description>
-      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1506/9-1-2027-mass-start-pupillen-junioren-c-pieter-huisman-competitie</guid>
+      <guid isPermaLink="true">https://www.knsbgroningen.nl/marathon/agenda/item/1506/2027-01-09-130000-mass-start-pupillen-junioren-c-pieter-huisman-competitie</guid>
       <pubDate>Sat, 09 Jan 2027 13:00:00 +0100</pubDate>
       <knsb:dagdatum>zaterdag 9 januari 2027</knsb:dagdatum>
       <knsb:tijdstip>13:00 - 14:00</knsb:tijdstip>
